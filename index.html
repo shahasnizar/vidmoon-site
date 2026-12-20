@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VidMoon — Private Browser &amp; Media Tools for iOS</title>
+  <meta name="description" content="VidMoon is a privacy-minded iOS browser for everyday browsing and video playback, with Picture in Picture, Cast, content filtering, and Private Vault. No account required." />
+  <meta name="theme-color" content="#3A0066" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="VidMoon — Private Browser &amp; Media Tools" />
+  <meta property="og:description" content="A private browser built for everyday browsing and video playback, with Picture in Picture, Cast, and on-device file organization." />
+  <meta property="og:image" content="assets/app-icon.png" />
+
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <link rel="apple-touch-icon" href="assets/app-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream: #FFF3E6;
+      --cream-soft: #FFF8F0;
+      --plum: #3A0066;
+      --plum-muted: #5C2E80;
+      --orange: #FF6801;
+      --magenta: #D4008F;
+      --violet: #6A00FF;
+      --charcoal: #1B1B1F;
+      --charcoal-soft: #43434D;
+      --white: #FFFFFF;
+      --border-plum: rgba(58, 0, 102, 0.12);
+      --shadow-card: 0 12px 32px rgba(58, 0, 102, 0.08);
+      --shadow-phone: 0 28px 64px rgba(58, 0, 102, 0.24), 0 8px 24px rgba(27, 27, 31, 0.18);
+      --ribbon-gradient: linear-gradient(135deg, #FF6801 0%, #D4008F 50%, #6A00FF 100%);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --space-4: 4px;
+      --space-8: 8px;
+      --space-16: 16px;
+      --space-24: 24px;
+      --space-32: 32px;
+      --space-48: 48px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 var(--space-24);
+    }
+
+    /* Ambient Flowing Ribbon Backdrop */
+    .page-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ribbon-bg-top {
+      position: absolute;
+      top: -60px;
+      right: -120px;
+      width: 760px;
+      height: 680px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.92;
+    }
+
+    /* Navigation */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: var(--space-24) 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-16);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--plum);
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      box-shadow: 0 4px 12px rgba(58, 0, 102, 0.18);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-24);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--plum);
+    }
+
+    .nav-links a {
+      transition: color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--magenta);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--plum);
+      color: var(--white);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .nav-cta:hover {
+      background: #4e008a;
+      transform: translateY(-1px);
+      color: var(--white);
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      z-index: 2;
+      padding: var(--space-32) 0 var(--space-48);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: var(--space-48);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      border: 1px solid var(--border-plum);
+      color: var(--plum);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      margin-bottom: var(--space-24);
+      box-shadow: 0 4px 12px rgba(58, 0, 102, 0.06);
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ribbon-gradient);
+    }
+
+    .hero h1 {
+      margin: 0 0 var(--space-24);
+      font-size: clamp(2.4rem, 4.8vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--plum);
+    }
+
+    .hero p {
+      margin: 0 0 var(--space-32);
+      font-size: 1.125rem;
+      color: var(--charcoal-soft);
+      max-width: 520px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-16);
+      margin-bottom: var(--space-24);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: var(--radius-pill);
+      background: var(--charcoal);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 10px 24px rgba(27, 27, 31, 0.2);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(27, 27, 31, 0.28);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: var(--radius-pill);
+      background: var(--white);
+      color: var(--plum);
+      border: 1.5px solid var(--border-plum);
+      font-weight: 700;
+      font-size: 1rem;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--magenta);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-16);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--plum-muted);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* iPhone Mockup */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+
+    .iphone-frame {
+      width: 300px;
+      border-radius: 48px;
+      padding: 12px;
+      background: linear-gradient(145deg, #d97c2b, #3a0066 45%, #1b1b1f 85%);
+      box-shadow: var(--shadow-phone);
+      position: relative;
+    }
+
+    .iphone-screen {
+      background: var(--charcoal);
+      border-radius: 38px;
+      padding: 16px 14px 14px;
+      color: var(--white);
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dynamic-island {
+      width: 92px;
+      height: 24px;
+      background: #09090b;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    .mock-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .mock-video-card {
+      background: linear-gradient(160deg, rgba(255, 104, 1, 0.25), rgba(212, 0, 143, 0.35), rgba(106, 0, 255, 0.4));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .mock-play-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--ribbon-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 18px auto 16px;
+      box-shadow: 0 8px 20px rgba(212, 0, 143, 0.45);
+    }
+
+    .mock-video-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .mock-pill-tags {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mock-tag {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .mock-feature-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .mock-row-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      background: rgba(106, 0, 255, 0.35);
+      color: #e9d8ff;
+    }
+
+    .mock-browser-bar {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .mock-home-indicator {
+      width: 108px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      margin: 10px auto 0;
+    }
+
+    /* Section Headings */
+    section {
+      position: relative;
+      z-index: 2;
+      padding: var(--space-48) 0;
+    }
+
+    .section-header {
+      max-width: 640px;
+      margin-bottom: var(--space-32);
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--magenta);
+      margin-bottom: var(--space-8);
+    }
+
+    .section-header h2 {
+      margin: 0 0 var(--space-16);
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--plum);
+    }
+
+    .section-header p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--charcoal-soft);
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-24);
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border-plum);
+      border-radius: var(--radius-lg);
+      padding: var(--space-24);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 36px rgba(58, 0, 102, 0.12);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--cream);
+      color: var(--plum);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-16);
+    }
+
+    .feature-card h3 {
+      margin: 0 0 var(--space-8);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--plum);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--charcoal-soft);
+    }
+
+    /* Privacy Banner */
+    .privacy-banner {
+      background: var(--plum);
+      color: var(--white);
+      border-radius: 28px;
+      padding: var(--space-48);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(58, 0, 102, 0.2);
+    }
+
+    .privacy-banner-ribbon {
+      position: absolute;
+      right: -80px;
+      bottom: -80px;
+      width: 420px;
+      height: 360px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .privacy-content {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+    }
+
+    .privacy-content h2 {
+      margin: 0 0 var(--space-16);
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+    }
+
+    .privacy-content p {
+      margin: 0 0 var(--space-24);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 1.02rem;
+    }
+
+    .privacy-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: var(--space-24);
+    }
+
+    .privacy-pill {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--cream);
+      color: var(--plum);
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform 0.18s ease;
+    }
+
+    .btn-light:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Support Section */
+    .support-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: var(--space-32);
+      align-items: start;
+    }
+
+    .support-card {
+      background: var(--white);
+      border: 1px solid var(--border-plum);
+      border-radius: var(--radius-lg);
+      padding: var(--space-32);
+      box-shadow: var(--shadow-card);
+    }
+
+    .support-card h3 {
+      margin: 0 0 var(--space-8);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--plum);
+    }
+
+    .support-card p {
+      margin: 0 0 var(--space-24);
+      color: var(--charcoal-soft);
+    }
+
+    .support-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-gradient {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      border-radius: var(--radius-pill);
+      background: var(--ribbon-gradient);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 24px rgba(212, 0, 143, 0.25);
+      transition: transform 0.18s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    details.faq-item {
+      background: var(--white);
+      border: 1px solid var(--border-plum);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: 0 4px 14px rgba(58, 0, 102, 0.04);
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--plum);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--magenta);
+      flex-shrink: 0;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "−";
+    }
+
+    details.faq-item p {
+      margin: 12px 0 0;
+      font-size: 0.94rem;
+      color: var(--charcoal-soft);
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: var(--space-32) 0 var(--space-48);
+      border-top: 1px solid var(--border-plum);
+      margin-top: var(--space-32);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-16);
+      font-size: 0.9rem;
+      color: var(--plum-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-24);
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--magenta);
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid,
+      .support-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .phone-stage {
+        margin-top: var(--space-16);
+      }
+
+      .privacy-banner {
+        padding: var(--space-32) var(--space-24);
+      }
+    }
+
+    @media (max-width: 620px) {
+      .nav-links {
+        display: none;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: var(--space-16);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- Flowing Ribbon SVG Motif -->
+    <svg class="ribbon-bg-top" viewBox="0 0 800 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ribbonGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FF6801" />
+          <stop offset="50%" stop-color="#D4008F" />
+          <stop offset="100%" stop-color="#6A00FF" />
+        </linearGradient>
+        <linearGradient id="ribbonGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#6A00FF" />
+          <stop offset="55%" stop-color="#D4008F" />
+          <stop offset="100%" stop-color="#3A0066" />
+        </linearGradient>
+      </defs>
+      <path d="M120 -40 C260 120, 420 40, 560 200 C690 350, 540 520, 820 560 L820 -40 Z" fill="url(#ribbonGrad1)" opacity="0.88" />
+      <path d="M240 280 C390 190, 540 310, 680 240 C780 190, 820 260, 840 340 L840 680 C620 620, 430 560, 240 620 C120 658, 90 370, 240 280 Z" fill="url(#ribbonGrad2)" opacity="0.72" />
+    </svg>
+
+    <header>
+      <div class="container">
+        <nav class="nav" aria-label="Primary">
+          <a href="#" class="brand">
+            <img src="assets/app-icon.png" alt="VidMoon app icon" width="40" height="40" />
+            <span>VidMoon</span>
+          </a>
+          <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#privacy">Privacy</a>
+            <a href="#support">Support</a>
+            <a href="privacy.html">Privacy Policy</a>
+          </div>
+          <a href="#support" class="nav-cta">Support &amp; FAQ</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-grid">
+            <div>
+              <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                <span>iOS Browser &amp; Media Tools</span>
+              </div>
+              <h1>A private browser built for everyday browsing and video.</h1>
+              <p>
+                Browse cleanly with Safari-style tabs, Picture in Picture, Cast, and on-device file organization. No account required—your data stays on your iPhone.
+              </p>
+              <div class="hero-actions">
+                <a href="#features" class="btn-primary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/>
+                  </svg>
+                  <span>Coming Soon on the App Store</span>
+                </a>
+                <a href="support.html" class="btn-secondary">Visit Support</a>
+              </div>
+              <div class="hero-meta">
+                <span>• iOS 17.0+</span>
+                <span>• No Cloud Account</span>
+                <span>• Free with Optional Ad Free</span>
+              </div>
+            </div>
+
+            <!-- Dark-Screen iPhone Mockup -->
+            <div class="phone-stage">
+              <div class="iphone-frame" aria-label="VidMoon iPhone interface preview">
+                <div class="iphone-screen">
+                  <div>
+                    <div class="dynamic-island"></div>
+                    <div class="mock-status-row">
+                      <span>9:41</span>
+                      <span>VidMoon</span>
+                    </div>
+
+                    <div class="mock-video-card">
+                      <div class="mock-video-controls">
+                        <span>Now Playing</span>
+                        <div class="mock-pill-tags">
+                          <span class="mock-tag">PiP</span>
+                          <span class="mock-tag">Cast</span>
+                        </div>
+                      </div>
+                      <div class="mock-play-circle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
+                          <path d="M8 5v14l11-7z"/>
+                        </svg>
+                      </div>
+                      <div class="mock-video-controls">
+                        <span>01:24</span>
+                        <span>04:10</span>
+                      </div>
+                    </div>
+
+                    <div class="mock-feature-list">
+                      <div class="mock-row">
+                        <span>Content Filtering</span>
+                        <span class="mock-row-badge">Optimal</span>
+                      </div>
+                      <div class="mock-row">
+                        <span>Private Vault</span>
+                        <span class="mock-row-badge">Face ID</span>
+                      </div>
+                      <div class="mock-row">
+                        <span>Files &amp; Folders</span>
+                        <span class="mock-row-badge">On Device</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="mock-browser-bar">
+                      <span>vidmoon.app</span>
+                      <span>•••</span>
+                    </div>
+                    <div class="mock-home-indicator"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section id="features">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Features</span>
+            <h2>Everything you need for calm, capable mobile browsing.</h2>
+            <p>Designed around Apple’s native WebKit engine with thoughtful controls for video playback, layout clarity, and local organization.</p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3"/>
+                  <path d="M3 9h18"/>
+                </svg>
+              </div>
+              <h3>Tabs, Bookmarks &amp; Private Sessions</h3>
+              <p>Browse with familiar Safari-style bottom controls, organize bookmarks, and keep private tabs separate from normal history.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+              </div>
+              <h3>Content Filtering &amp; Pop-up Control</h3>
+              <p>Choose Minimal, Optimal, or Aggressive filtering to trim page clutter and intercept unwanted pop-ups before they open.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="14" rx="2"/>
+                  <rect x="12" y="10" width="8" height="6" rx="1"/>
+                </svg>
+              </div>
+              <h3>Picture in Picture &amp; Cast</h3>
+              <p>Keep watching in system Picture in Picture when you switch apps, or cast compatible streams to receivers on your network.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                </svg>
+              </div>
+              <h3>On-Device Downloads &amp; Files</h3>
+              <p>Save permitted files directly to your device when a site allows it, and organize them into custom folders.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </div>
+              <h3>Private Vault with Face ID</h3>
+              <p>Lock private bookmarks and vault files behind Face ID or your device passcode—stored locally on your device.</p>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4"/>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                </svg>
+              </div>
+              <h3>Themes, Dark Web &amp; App Icons</h3>
+              <p>Personalize your home theme, accent color, forced website dark mode, and alternate home-screen app icons.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy Highlight -->
+      <section id="privacy">
+        <div class="container">
+          <div class="privacy-banner">
+            <svg class="privacy-banner-ribbon" viewBox="0 0 420 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M40 360 C120 220, 220 260, 300 140 C360 50, 410 80, 440 20 L440 380 Z" fill="url(#ribbonGrad1)" opacity="0.65"/>
+            </svg>
+            <div class="privacy-content">
+              <h2>Your browsing stays on your device.</h2>
+              <p>
+                VidMoon does not require an account and does not operate a cloud backend for your browsing history, bookmarks, downloads, or vault files.
+              </p>
+              <div class="privacy-pills">
+                <span class="privacy-pill">No Account Required</span>
+                <span class="privacy-pill">On-Device Storage</span>
+                <span class="privacy-pill">Optional Ad Free Plan</span>
+              </div>
+              <a href="privacy.html" class="btn-light">Read Privacy Policy →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Support Section -->
+      <section id="support">
+        <div class="container">
+          <div class="section-header">
+            <span class="section-eyebrow">Support</span>
+            <h2>Questions or feedback? We’re here to help.</h2>
+            <p>Browse common topics below or reach our support team directly by email.</p>
+          </div>
+
+          <div class="support-grid">
+            <div class="support-card">
+              <h3>Contact Support</h3>
+              <p>
+                For bug reports, feature requests, subscription questions, or privacy inquiries, email us anytime and we’ll respond as soon as possible.
+              </p>
+              <div class="support-actions">
+                <a href="mailto:snstudio9@gmail.com?subject=VidMoon%20Support" class="btn-gradient">
+                  Email snstudio9@gmail.com
+                </a>
+                <a href="support.html" class="btn-secondary" style="justify-content: center;">
+                  Open Full Support Page
+                </a>
+              </div>
+            </div>
+
+            <div class="faq-list">
+              <details class="faq-item" open>
+                <summary>How do Block Ads &amp; Pop-ups work?</summary>
+                <p>Turn on Block Ads &amp; Pop-ups in Settings → Privacy, then reload open pages. VidMoon uses on-device WebKit content rules to reduce common ads, trackers, and unwanted pop-ups.</p>
+              </details>
+              <details class="faq-item">
+                <summary>How does Picture in Picture work?</summary>
+                <p>When Picture in Picture is enabled, leaving the app during video playback can automatically start system PiP where the site and iOS allow it.</p>
+              </details>
+              <details class="faq-item">
+                <summary>When are file saves available?</summary>
+                <p>Saving is offered only on pages where the site clearly permits it—not on major subscription video platforms. Permitted files can be organized under Downloads and Files.</p>
+              </details>
+              <details class="faq-item">
+                <summary>How do I clear history or website data?</summary>
+                <p>Open Settings → History &amp; Data to clear browsing history, cache, and cookies. Your saved downloads and bookmarks stay intact unless you remove them separately.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-inner">
+          <div>&copy; 2026 VidMoon. All rights reserved.</div>
+          <div class="footer-links">
+            <a href="support.html">Support</a>
+            <a href="privacy.html">Privacy Policy</a>
+            <a href="terms.html">Terms of Use</a>
+            <a href="mailto:snstudio9@gmail.com?subject=VidMoon%20Support">snstudio9@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
